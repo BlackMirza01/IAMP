@@ -1,14 +1,8 @@
 import os
-import sys
-from pathlib import Path
 
 import paho.mqtt.client as mqtt
 import psycopg
 from dotenv import load_dotenv
-
-# `python backend/ingest.py` puts this folder on sys.path, not the project root.
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from contracts.messages import Reading
 

@@ -4,7 +4,9 @@ import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI, Query
 from psycopg.rows import dict_row
-
+from pathlib import Path
+from backend.rules import assess
+from fastapi.responses import FileResponse
 load_dotenv()
 app = FastAPI(title="IAMP API")
 
@@ -34,16 +36,23 @@ def query(sql: str, params: tuple = ()) -> list[dict]:
         row_factory=dict_row,
     ) as database:
         return database.execute(sql, params).fetchall()
+DASHBOARD = Path(__file__).resolve().parents[1] / "applications" / "dashboard" / "index.html"
 
+
+@app.get("/")
+def dashboard():
+    return FileResponse(DASHBOARD)
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
-
 @app.get("/machines")
 def machines():
-    return query(LATEST_SQL)
+    rows = query(LATEST_SQL)
+    for row in rows:
+        row["status"], row["reason"] = assess(row["signal"], row["value"])
+    return rows
 
 
 @app.get("/machines/{machine_id}/readings")

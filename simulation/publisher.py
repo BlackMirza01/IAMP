@@ -9,6 +9,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from simulation.line import ProductionLine
+from simulation.machine import State
 
 
 def topic_for(line_id: str, machine_id: str, signal: str) -> str:
@@ -20,6 +21,9 @@ def main() -> None:
     client.connect("127.0.0.1", 1883)
     client.loop_start()
     line = ProductionLine("L1", size=3, seed=42)
+    for machine in line.machines:
+        if machine.machine_id in sys.argv[1:]:
+            machine.state = State.FAULT
 
     try:
         while True:

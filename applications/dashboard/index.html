@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>IAMP Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #10141a; color: #e8ecf2; margin: 32px; }
+    #machines { display: flex; gap: 16px; flex-wrap: wrap; }
+    .card { background: #1b222c; border-radius: 10px; padding: 20px; width: 200px; }
+    .value { font-size: 36px; font-weight: bold; }
+    .stale { opacity: 0.4; }
+  </style>
+</head>
+<body>
+  <h1>IAMP: Line L1</h1>
+  <p id="status">Connecting...</p>
+  <div id="machines"></div>
+
+  <script>
+    const container = document.getElementById("machines");
+    const statusLine = document.getElementById("status");
+
+    function card(reading) {
+      const age = (Date.now() - new Date(reading.recorded_at)) / 1000;
+      const box = document.createElement("div");
+      box.className = age > 5 ? "card stale" : "card";
+
+      const name = document.createElement("h2");
+      name.textContent = reading.machine_id;
+
+      const value = document.createElement("div");
+      value.className = "value";
+      value.textContent = reading.value.toFixed(1) + " °" + reading.unit;
+
+      box.append(name, value);
+      return box;
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/machines");
+        if (!response.ok) throw new Error(response.status);
+        const readings = await response.json();
+        container.replaceChildren(...readings.map(card));
+        statusLine.textContent = "Checked " + new Date().toLocaleTimeString();
+      } catch (error) {
+        statusLine.textContent = "Cannot reach the API";
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

@@ -9,6 +9,8 @@
     .card { background: #1b222c; border-radius: 10px; padding: 20px; width: 200px; }
     .value { font-size: 36px; font-weight: bold; }
     .stale { opacity: 0.4; }
+    .warning { background: #7a5a12; }
+.critical { background: #8b1e1e; }
   </style>
 </head>
 <body>
@@ -32,7 +34,10 @@
       value.className = "value";
       value.textContent = reading.value.toFixed(1) + " °" + reading.unit;
 
-      box.append(name, value);
+      const reason = document.createElement("p");
+      reason.textContent = reading.reason;
+      if (reading.status !== "ok") box.classList.add(reading.status);
+      box.append(name, value, reason);
       return box;
     }
 
